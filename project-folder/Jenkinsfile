@@ -1,0 +1,42 @@
+pipeline {
+    agent any
+
+    tools {
+        // Configure a JDK named 'JDK17' and Maven named 'Maven3'
+        // in Jenkins: Manage Jenkins -> Tools.
+        jdk 'JDK17'
+        maven 'Maven3'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build with Maven') {
+            steps {
+                sh 'mvn -B clean package'
+            }
+        }
+
+        stage('Archive WAR') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.war', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Build successful: WAR artifact is archived.'
+        }
+        failure {
+            echo 'Build failed. Check the Jenkins console output.'
+        }
+        always {
+            echo 'Pipeline finished.'
+        }
+    }
+}
